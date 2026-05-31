@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checklist Diario — Gestión de Reclamos · Bancamiga</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@500&display=swap');
+
+  :root {
+    --azul:       #004987;
+    --azul-dark:  #003366;
+    --azul-light: #EDF4FB;
+    --azul-mid:   #D0E4F5;
+    --verde:      #61A60E;
+    --verde-light:#EEF6E0;
+    --amar:       #FDC300;
+    --white:      #FFFFFF;
+    --gray-bg:    #F2F6FA;
+    --gray-dark:  #1A2E4A;
+    --gray-mid:   #5A6F82;
+    --gray-line:  #D5E3EF;
+    --shadow:     0 2px 12px rgba(0,73,135,0.10);
+    --radius:     10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--gray-bg);
+    color: var(--gray-dark);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--azul-dark);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.18);
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 28px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .logo-pill {
+    background: var(--verde);
+    color: white;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    padding: 5px 12px;
+    border-radius: 4px;
+  }
+  .header-title {
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .header-title span {
+    color: var(--azul-mid);
+    font-weight: 400;
+    font-size: 12px;
+    display: block;
+    margin-top: 1px;
+  }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .fecha-label {
+    color: var(--amar);
+    font-size: 12px;
+    font-weight: 500;
+    text-align: right;
+  }
+
+  /* Progress bar */
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .progress-bar {
+    width: 140px;
+    height: 6px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--verde);
+    border-radius: 99px;
+    transition: width 0.4s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+  }
+  .progress-pct {
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    min-width: 34px;
+  }
+
+  /* Green accent line */
+  .header-accent {
+    height: 3px;
+    background: linear-gradient(90deg, var(--verde) 0%, var(--amar) 50%, var(--azul) 100%);
+  }
+
+  /* ── TIP ── */
+  .tip-bar {
+    margin: 20px 28px 0;
+    background: var(--verde-light);
+    border-left: 4px solid var(--verde);
+    border-radius: var(--radius);
+    padding: 10px 16px;
+    font-size: 13px;
+    color: var(--gray-dark);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tip-bar strong { color: var(--verde); }
+
+  /* ── MAIN GRID ── */
+  .main { padding: 16px 28px 32px; }
+
+  .group-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--gray-mid);
+    margin: 20px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .group-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--gray-line);
+  }
+
+  /* Pizarras grid */
+  .pizarras-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .pizarras-grid.row2 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* Card */
+  .card {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--gray-line);
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+  }
+  .card:hover { box-shadow: 0 4px 20px rgba(0,73,135,0.14); }
+
+  .card-header {
+    background: var(--verde);
+    padding: 9px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-code {
+    background: var(--azul-dark);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.05em;
+    font-family: 'DM Mono', monospace;
+  }
+  .card-name {
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .card-body { padding: 10px 12px 12px; }
+
+  /* Task item */
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--gray-line);
+    cursor: pointer;
+    transition: opacity 0.2s;
+    user-select: none;
+  }
+  .task-item:last-child { border-bottom: none; }
+  .task-item:hover { opacity: 0.85; }
+  .task-item.done { opacity: 0.42; }
+  .task-item.done .task-title { text-decoration: line-through; }
+
+  .checkbox {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--amar);
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .checkbox.checked {
+    background: var(--amar);
+    border-color: var(--amar);
+  }
+  .checkbox.checked::after {
+    content: '✓';
+    color: var(--azul-dark);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .task-content { flex: 1; min-width: 0; }
+  .task-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--azul-dark);
+    line-height: 1.4;
+  }
+  .task-sub {
+    font-size: 11px;
+    color: var(--gray-mid);
+    margin-top: 2px;
+    line-height: 1.4;
+  }
+  .task-keywords {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 5px;
+  }
+  .kw {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--azul-light);
+    color: var(--azul-dark);
+    border: 1px solid var(--azul-mid);
+  }
+  .kw.status-ok  { background: var(--verde-light); color: var(--verde); border-color: var(--verde); }
+  .kw.status-wait{ background: #FFF8E1; color: #7A5C00; border-color: var(--amar); }
+
+  /* Bottom row: 2/3 + 1/3 */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 12px;
+  }
+
+  /* Warn tip inside card */
+  .warn-tip {
+    background: var(--azul-light);
+    border-left: 3px solid var(--azul);
+    border-radius: 6px;
+    padding: 7px 10px;
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--gray-mid);
+  }
+  .warn-tip strong { color: var(--azul); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--azul-dark);
+    padding: 10px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .footer-text {
+    font-size: 11px;
+    color: var(--azul-mid);
+  }
+  .reset-btn {
+    background: none;
+    border: 1px solid rgba(255,255,255,0.25);
+    color: white;
+    font-size: 11px;
+    font-family: 'DM Sans', sans-serif;
+    padding: 5px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .reset-btn:hover { background: rgba(255,255,255,0.1); }
+
+  /* Complete banner */
+  .complete-banner {
+    display: none;
+    margin: 12px 28px 0;
+    background: var(--verde-light);
+    border: 1px solid var(--verde);
+    border-radius: var(--radius);
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--verde);
+    text-align: center;
+  }
+
+  @media (max-width: 700px) {
+    .pizarras-grid { grid-template-columns: 1fr; }
+    .bottom-grid { grid-template-columns: 1fr; }
+    .header-inner { padding: 10px 14px; }
+    .main { padding: 12px 14px 24px; }
+    .progress-bar { width: 90px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-left">
+      <div class="logo-pill">BANCAMIGA</div>
+      <div class="header-title">
+        Checklist Diario — Gestión de Reclamos
+        <span>Analista · Adriana Mujica</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="fecha-label" id="fecha"></div>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="pbar"></div></div>
+        <div class="progress-pct" id="pct">0%</div>
+      </div>
+    </div>
+  </div>
+  <div class="header-accent"></div>
+</header>
+
+<div class="tip-bar">
+  <strong>Regla de oro:</strong> Atacar TDD primero — es el trabajo más pesado, hacerlo con energía antes del almuerzo.
+</div>
+
+<div class="complete-banner" id="complete-banner">✅ ¡Jornada completada! Todas las tareas del día están listas.</div>
+
+<div class="main">
+
+  <!-- ROW 1: TDD, TDC, BEL -->
+  <div class="group-label">Pizarras principales</div>
+  <div class="pizarras-grid">
+
+    <!-- TDD -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-code">TDD</span>
+        <span class="card-name">Tarjeta de Débito</span>
+      </div>
+      <div class="card-body">
+        <div class="task-item" onclick="toggle(this)" data-id="tdd_rev">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Revisar casos</div>
+            <div class="task-sub">Lectura rápida — identificar incidencia</div>
+            <div class="task-keywords">
+              <span class="kw">Reembolso</span>
+              <span class="kw">Trans. fallida</span>
+              <span class="kw">Consumo NR</span>
+            </div>
+          </div>
+        </div>
+        <div class="task-item" onclick="toggle(this)" data-id="tdd_rec">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Validar recaudos</div>
+            <div class="task-sub">Cédula · Planilla de reclamo · Comprobante</div>
+          </div>
+        </div>
+        <div class="task-item" onclick="toggle(this)" data-id="tdd_clas">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Clasificar casos</div>
+            <div class="task-keywords">
+              <span class="kw status-ok">Con recaudos → Procesar</span>
+              <span class="kw status-wait">Sin recaudos → Espera</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TDC -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-code">TDC</span>
+        <span class="card-name">Tarjeta de Crédito</span>
+      </div>
+      <div class="card-body">
+        <div class="task-item" onclick="toggle(this)" data-id="tdc_rev">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Revisar casos</div>
+            <div class="task-sub">Lectura rápida — identificar incidencia</div>
+            <div class="task-keywords">
+              <span class="kw">Reembolso prep.</span>
+              <span class="kw">Visual. TDC</span>
+              <span class="kw">Recarga</span>
+            </div>
+          </div>
+        </div>
+        <div class="task-item" onclick="toggle(this)" data-id="tdc_rec">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Validar recaudos</div>
+            <div class="task-sub">Cédula · Planilla de reclamo · Comprobante</div>
+          </div>
+        </div>
+        <div class="task-item" onclick="toggle(this)" data-id="tdc_clas">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Clasificar casos</div>
+            <div class="task-keywords">
+              <span class="kw status-ok">Con recaudos → Procesar</span>
+              <span class="kw status-wait">Sin recaudos → Espera</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BEL -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-code">BEL</span>
+        <span class="card-name">Banca en Línea</span>
+      </div>
+      <div class="card-body">
+        <div class="task-item" onclick="toggle(this)" data-id="bel_proc">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Revisar y procesar</div>
+            <div class="task-sub">Pago servicios · Pago móvil · Desbloqueos · Consumos NR</div>
+            <div class="task-keywords">
+              <span class="kw status-ok">Con recaudos → Procesar</span>
+              <span class="kw status-wait">Sin recaudos → Espera</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /row1 -->
+
+  <!-- ROW 2: CTA, POS, MOV -->
+  <div class="pizarras-grid row2" style="margin-top:12px;">
+
+    <!-- CTA -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-code">CTA</span>
+        <span class="card-name">Cuentas</span>
+      </div>
+      <div class="card-body">
+        <div class="task-item" onclick="toggle(this)" data-id="cta_proc">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Revisar y procesar</div>
+            <div class="task-sub">Pago servicios · Pago móvil · Desbloqueos · Consumos NR</div>
+            <div class="task-keywords">
+              <span class="kw status-ok">Con recaudos → Procesar</span>
+              <span class="kw status-wait">Sin recaudos → Espera</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POS -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-code">POS</span>
+        <span class="card-name">Punto de Venta</span>
+      </div>
+      <div class="card-body">
+        <div class="task-item" onclick="toggle(this)" data-id="pos_proc">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Revisar y procesar</div>
+            <div class="task-sub">Liquidaciones · Mantenimiento de punto de venta</div>
+            <div class="task-keywords">
+              <span class="kw status-ok">Con recaudos → Procesar</span>
+              <span class="kw status-wait">Sin recaudos → Espera</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MOV -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-code">MOV</span>
+        <span class="card-name">Movi</span>
+      </div>
+      <div class="card-body">
+        <div class="task-item" onclick="toggle(this)" data-id="mov_proc">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Revisar y procesar</div>
+            <div class="task-sub">Pago de pasaje urbano</div>
+            <div class="task-keywords">
+              <span class="kw status-ok">Con recaudos → Procesar</span>
+              <span class="kw status-wait">Sin recaudos → Espera</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /row2 -->
+
+  <!-- ROW 3: Procesamiento + Cierre -->
+  <div class="group-label" style="margin-top:20px;">Procesamiento y cierre</div>
+  <div class="bottom-grid">
+
+    <!-- Procesamiento -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-code">✓</span>
+        <span class="card-name">Procesamiento de Casos</span>
+      </div>
+      <div class="card-body">
+        <div class="task-item" onclick="toggle(this)" data-id="proc_proc">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Procesar todos los casos "Por procesar"</div>
+            <div class="task-sub">Leer con cuidado · área de destino · definir forma de envío del caso</div>
+          </div>
+        </div>
+        <div class="task-item" onclick="toggle(this)" data-id="proc_esp">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Revisar "Espera de recaudos" vencidos</div>
+            <div class="task-sub">Máx. 3 días continuos · Anexó → Por procesar · No anexó → Cerrar</div>
+          </div>
+        </div>
+        <div class="task-item" onclick="toggle(this)" data-id="proc_nuevo">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Procesar casos que pasaron de "Espera" a "Por procesar"</div>
+            <div class="task-sub">Área de destino · forma de envío del caso</div>
+          </div>
+        </div>
+        <div class="warn-tip">
+          <strong>Plazo máx.:</strong> 3 días continuos. Si el cliente no responde, cerrar el caso sin excepción.
+        </div>
+      </div>
+    </div>
+
+    <!-- Cierre -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-code">✓</span>
+        <span class="card-name">Cierre del Día</span>
+      </div>
+      <div class="card-body">
+        <div class="task-item" onclick="toggle(this)" data-id="cierre_rec">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Recibir casos de respuesta al cliente</div>
+            <div class="task-sub">De otras áreas · se reparten en el equipo</div>
+          </div>
+        </div>
+        <div class="task-item" onclick="toggle(this)" data-id="cierre_resp">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Cerrar y dar respuesta al cliente</div>
+            <div class="task-sub">Satisfactoria o no · responder antes de salir</div>
+          </div>
+        </div>
+        <div class="task-item" onclick="toggle(this)" data-id="cierre_mat">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Verificar matriz completa</div>
+            <div class="task-sub">Datos completos · sin errores de validación</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /bottom-grid -->
+
+</div><!-- /main -->
+
+<footer>
+  <div class="footer-text">Bancamiga · Gestión de Reclamos · Herramienta diseñada por Adriana Mujica</div>
+  <button class="reset-btn" onclick="resetAll()">Reiniciar día</button>
+</footer>
+
+<script>
+  const TOTAL = 16;
+  const TODAY_KEY = 'chk_bancamiga_date';
+  const STATE_KEY = 'chk_bancamiga_state';
+
+  // ── Fecha ──
+  const dias   = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const meses  = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const hoy    = new Date();
+  const todayStr = hoy.toISOString().slice(0, 10); // YYYY-MM-DD
+  document.getElementById('fecha').textContent =
+    dias[hoy.getDay()] + ', ' + hoy.getDate() + ' de ' + meses[hoy.getMonth()] + ' de ' + hoy.getFullYear();
+
+  // ── Reset automático si es un día nuevo ──
+  const lastDate = localStorage.getItem(TODAY_KEY);
+  if (lastDate !== todayStr) {
+    localStorage.removeItem(STATE_KEY);
+    localStorage.setItem(TODAY_KEY, todayStr);
+  }
+
+  // ── Estado ──
+  function getState() {
+    try { return JSON.parse(localStorage.getItem(STATE_KEY) || '{}'); } catch(e) { return {}; }
+  }
+  function saveState(s) {
+    try { localStorage.setItem(STATE_KEY, JSON.stringify(s)); } catch(e) {}
+  }
+
+  // ── Progreso ──
+  function updateProgress() {
+    const tasks = document.querySelectorAll('.task-item');
+    let done = 0;
+    tasks.forEach(t => { if (t.classList.contains('done')) done++; });
+    const pct = Math.round(done / TOTAL * 100);
+    document.getElementById('pbar').style.width = pct + '%';
+    document.getElementById('pct').textContent = pct + '%';
+    document.getElementById('complete-banner').style.display = done === TOTAL ? 'block' : 'none';
+  }
+
+  // ── Toggle ──
+  function toggle(el) {
+    el.classList.toggle('done');
+    el.querySelector('.checkbox').classList.toggle('checked');
+    const state = getState();
+    state[el.dataset.id] = el.classList.contains('done');
+    saveState(state);
+    updateProgress();
+  }
+
+  // ── Reset manual ──
+  function resetAll() {
+    document.querySelectorAll('.task-item').forEach(t => {
+      t.classList.remove('done');
+      t.querySelector('.checkbox').classList.remove('checked');
+    });
+    localStorage.removeItem(STATE_KEY);
+    updateProgress();
+  }
+
+  // ── Cargar estado guardado ──
+  function loadState() {
+    const state = getState();
+    document.querySelectorAll('.task-item').forEach(t => {
+      if (state[t.dataset.id]) {
+        t.classList.add('done');
+        t.querySelector('.checkbox').classList.add('checked');
+      }
+    });
+    updateProgress();
+  }
+
+  loadState();
+</script>
+</body>
+</html>
